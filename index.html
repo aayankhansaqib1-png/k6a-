@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Suzuki K6A 658cc DOHC — Interactive 3D Digital Twin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="app">
+      <!-- 3D WebGL Canvas -->
+      <canvas id="viewport"></canvas>
+
+      <!-- Loading Overlay -->
+      <div id="loader" class="loader-overlay">
+        <div class="loader-card glass">
+          <div class="loader-badge">SUZUKI K6A • 658cc INLINE-3 DOHC</div>
+          <div class="loader-title">Initializing Digital Twin</div>
+          <div class="loader-bar-track">
+            <div id="loader-bar" class="loader-bar-fill"></div>
+          </div>
+          <div id="loader-status" class="loader-status">Loading 225 mechanical assemblies…</div>
+        </div>
+      </div>
+
+      <!-- Top-Left Title & Live Telemetry Badge -->
+      <header class="hud-header glass">
+        <div class="brand-row">
+          <span class="status-dot"></span>
+          <span class="brand-tag">DIGITAL TWIN • 1:1 METER CAD</span>
+        </div>
+        <h1>Suzuki K6A <span class="accent">658cc DOHC</span></h1>
+        <div class="specs-strip">
+          <span>I3 12-Valve</span>
+          <span class="sep">•</span>
+          <span>68.0 × 60.4 mm</span>
+          <span class="sep">•</span>
+          <span>Firing 1-3-2</span>
+        </div>
+      </header>
+
+      <!-- Bottom-Center Camera Presets Bar -->
+      <nav class="camera-bar glass" aria-label="Camera Presets">
+        <button class="cam-btn active" data-cam="full">Full Engine</button>
+        <button class="cam-btn" data-cam="valvetrain">Valvetrain</button>
+        <button class="cam-btn" data-cam="bottomEnd">Bottom End</button>
+        <button class="cam-btn" data-cam="timing">Timing &amp; Pulleys</button>
+        <button class="cam-btn" data-cam="oil">Oil Circuit</button>
+      </nav>
+
+      <!-- Left Control Panel -->
+      <aside class="control-panel glass" id="control-panel">
+        <div class="panel-header">
+          <span>Engine Controls</span>
+          <button id="btn-toggle-panel" class="icon-btn" title="Collapse Panel">−</button>
+        </div>
+
+        <div class="panel-body" id="panel-body">
+          <!-- Live Kinematics & RPM -->
+          <section class="ctrl-section">
+            <div class="section-head">
+              <label for="rpm-slider">4-Stroke Kinematics</label>
+              <span id="rpm-readout" class="mono-val">60 RPM</span>
+            </div>
+
+            <div class="btn-row">
+              <button id="btn-play" class="primary-btn active">Pause</button>
+              <button id="btn-step" class="ghost-btn" title="Step +30° Crank">+30°</button>
+              <button id="btn-reset-angle" class="ghost-btn" title="Reset to Cyl #1 TDC">TDC</button>
+            </div>
+
+            <input
+              id="rpm-slider"
+              type="range"
+              min="15"
+              max="7000"
+              step="5"
+              value="60"
+            />
+            <div class="range-labels">
+              <span>15 Slow-Mo</span>
+              <span>850 Idle</span>
+              <span>7,000 Redline</span>
+            </div>
+
+            <!-- Live 1-3-2 Firing Order Telemetry -->
+            <div class="firing-box">
+              <div class="firing-head">
+                <span>Firing Order 1-3-2</span>
+                <span id="crank-deg" class="mono-val">0° / 720°</span>
+              </div>
+              <div class="cyl-grid">
+                <div class="cyl-card" id="cyl-card-1">
+                  <div class="cyl-num">CYL 1</div>
+                  <div class="cyl-stroke" id="cyl-stroke-1">POWER</div>
+                </div>
+                <div class="cyl-card" id="cyl-card-2">
+                  <div class="cyl-num">CYL 2</div>
+                  <div class="cyl-stroke" id="cyl-stroke-2">EXHAUST</div>
+                </div>
+                <div class="cyl-card" id="cyl-card-3">
+                  <div class="cyl-num">CYL 3</div>
+                  <div class="cyl-stroke" id="cyl-stroke-3">INTAKE</div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- X-Ray / Ghosted Housing -->
+          <section class="ctrl-section">
+            <div class="section-head">
+              <label for="xray-slider">Housing X-Ray Opacity</label>
+              <span id="xray-readout" class="mono-val">32%</span>
+            </div>
+            <input
+              id="xray-slider"
+              type="range"
+              min="0"
+              max="100"
+              step="1"
+              value="32"
+            />
+            <div class="seg-row">
+              <button class="seg-btn" data-xray="100">Solid</button>
+              <button class="seg-btn active" data-xray="32">X-Ray</button>
+              <button class="seg-btn" data-xray="0">Internals</button>
+            </div>
+          </section>
+
+          <!-- Exploded View -->
+          <section class="ctrl-section">
+            <div class="section-head">
+              <label for="explode-slider">Exploded Assembly</label>
+              <span id="explode-readout" class="mono-val">0%</span>
+            </div>
+            <input
+              id="explode-slider"
+              type="range"
+              min="0"
+              max="100"
+              step="1"
+              value="0"
+            />
+          </section>
+
+          <!-- Oil Flow & Visual Toggles -->
+          <section class="ctrl-section toggles-section">
+            <label class="toggle-row">
+              <span>Animated Oil-Flow Stream</span>
+              <input id="toggle-oil-flow" type="checkbox" checked />
+              <span class="switch"></span>
+            </label>
+            <label class="toggle-row">
+              <span>External Accessories (Pass 5.5)</span>
+              <input id="toggle-accessories" type="checkbox" checked />
+              <span class="switch"></span>
+            </label>
+          </section>
+        </div>
+      </aside>
+
+      <!-- Right Interactive Part Inspector Card -->
+      <aside class="inspector-card glass hidden" id="inspector-card">
+        <div class="inspector-head">
+          <div>
+            <div id="insp-subsystem" class="insp-tag">SUBSYSTEM</div>
+            <h2 id="insp-title">Part Name</h2>
+            <code id="insp-id" class="insp-id">object_id</code>
+          </div>
+          <button id="btn-close-inspector" class="icon-btn" title="Close Inspector">×</button>
+        </div>
+
+        <p id="insp-desc" class="insp-desc"></p>
+
+        <div class="insp-grid" id="insp-specs"></div>
+      </aside>
+
+      <!-- Subtle Hint Footer -->
+      <div class="hint-pill glass" id="hint-pill">
+        Click any component to inspect specs • Drag to orbit • Scroll to zoom
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
